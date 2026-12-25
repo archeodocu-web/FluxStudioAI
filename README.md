@@ -97,4 +97,7 @@ In your **Documents** folder, under **FluxGPT**. There are separate subfolders f
 
 ## Closing the program
 
+<img width="3440" height="1440" alt="grafik" src="https://github.com/user-attachments/assets/8d29732b-8913-45ae-ad27-7718724b65f6" />
+
+
 - **Quit** (bottom left) closes Flux GPT completely. Closing the window does the same after a few
