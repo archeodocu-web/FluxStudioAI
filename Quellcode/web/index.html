@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flux GPT</title>
+<style>
+:root{--bg:#f4f5fa;--side:#fff;--card:#fff;--soft:#f0f1f8;--line:#e2e4ee;--text:#1b1e2b;--mute:#666d82;--acc:#5b5ce6;--acc2:#8b5cf6;--accsoft:#ededfd;--ok:#12805c;--oksoft:#e3f5ed;--bad:#c0334d;--badsoft:#fdecef;--shadow:0 1px 2px rgba(20,22,50,.05),0 6px 20px rgba(20,22,50,.05)}
+:root[data-theme=dark]{--bg:#0f1117;--side:#151823;--card:#1a1e2b;--soft:#222738;--line:#2d3348;--text:#eceef6;--mute:#9ca3bb;--acc:#7f80f5;--acc2:#a47cf8;--accsoft:#272a4a;--ok:#5ad6a0;--oksoft:#16332b;--bad:#ff8095;--badsoft:#3a1d27;--shadow:none}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh}
+body{background:var(--bg);color:var(--text);font:14.5px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;display:grid;grid-template-columns:236px minmax(0,1fr)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;color:var(--text)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:38px;cursor:pointer;line-height:1.3;text-align:center}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.primary,button.go{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600;padding:9px 22px}
+button.small{min-height:30px;padding:4px 10px;font-size:13px;border-radius:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],textarea,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:38px;max-width:100%}
+textarea{width:100%;resize:vertical}
+nav{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:3px;height:100vh;position:sticky;top:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:2px 8px 16px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff}
+nav .tab{justify-content:flex-start;text-align:left;border-color:transparent;background:none;color:var(--mute);width:100%}
+nav .tab.on{background:var(--accsoft);color:var(--acc);font-weight:600}
+nav .tab span{min-width:0;overflow-wrap:anywhere}
+.badge{margin-left:auto;font-size:11px;background:var(--soft);border-radius:20px;padding:1px 8px;white-space:nowrap}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.lamp{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:9px 10px;cursor:pointer;border:0;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none;margin-top:5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo button{font-size:13px;padding:6px}
+#quit{color:var(--bad);border-color:var(--badsoft);background:var(--badsoft)}
+main{padding:28px clamp(16px,3vw,36px) 60px;min-width:0}
+section{display:none;max-width:920px;margin:0 auto}section.on{display:block}
+header{display:flex;gap:14px;align-items:center;margin-bottom:20px}
+header .hi{width:48px;height:48px;border-radius:14px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none}
+header .hi svg{width:26px;height:26px}
+h2{margin:0;font-size:22px;line-height:1.25}h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+header p,.hint{margin:2px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.row.end{justify-content:flex-end}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;color:var(--mute);cursor:pointer;background:var(--soft)}
+.drop svg{width:34px;height:34px;color:var(--acc)}
+.drop b{color:var(--text)}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--accsoft)}
+.drop.slim{flex-direction:row;justify-content:center;padding:14px}
+.drop.slim svg{width:24px;height:24px}
+.files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;min-width:0}
+.file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file svg{color:var(--acc)}
+.file button{border:0;background:none;min-height:30px;padding:4px 8px}
+.label{font-weight:600;margin:16px 0 8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:20px;min-height:34px;padding:5px 14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--badsoft);border-radius:12px;padding:12px 14px;margin-top:14px}
+.banner>svg{color:var(--bad)}
+.banner>div{flex:1;min-width:180px}
+.combo{position:relative}
+.combo-btn{width:100%;justify-content:space-between;text-align:left}
+.combo-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combo-panel{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(10,10,40,.22);padding:10px}
+.combo-panel input[type=text]{width:100%}
+.combo-list{max-height:250px;overflow:auto;margin-top:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt span{flex:1;min-width:0}
+.opt small{color:var(--mute)}
+.opt input{width:17px;height:17px;accent-color:var(--acc);flex:none}
+.group{font-size:12px;font-weight:700;color:var(--mute);padding:10px 8px 4px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--accsoft);color:var(--acc);border-radius:20px;padding:3px 6px 3px 12px;font-weight:600;font-size:13px}
+.tag button{border:0;background:none;color:inherit;min-height:22px;padding:0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
+.check{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--acc);flex:none}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(130px,auto);gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.item.sel{border-color:var(--acc);background:var(--accsoft)}
+.item input[type=radio]{width:18px;height:18px;accent-color:var(--acc)}
+.item b{display:block;line-height:1.35}
+.item small{display:block;color:var(--mute);line-height:1.4}
+.item .act{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;max-width:240px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--soft)}
+.pill.ok{background:var(--oksoft);color:var(--ok)}.pill.bad{background:var(--badsoft);color:var(--bad)}
+progress{width:170px;max-width:100%;height:8px;accent-color:var(--acc)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+details.add{margin:4px 0 6px}
+details.add summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
+details.add input[type=text]{flex:1;min-width:150px}
+details.add .row{margin-top:8px}
+.step{margin:20px 0 10px;display:flex;align-items:center;gap:10px;font-weight:700}
+.step:first-child{margin-top:0}
+.step i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.card.models{padding:0}
+.fold{width:100%;border:0;background:none;border-radius:16px;justify-content:flex-start;text-align:left;gap:12px;padding:12px 18px;flex-wrap:wrap}
+.fold>svg{color:var(--acc)}
+.fold .sum{flex:1;min-width:140px}
+.fold .sum b{display:block}
+.fold .sum small{display:block;color:var(--mute);overflow-wrap:anywhere}
+.fold .chev{color:var(--mute);transition:transform .15s}
+.fold[aria-expanded=true] .chev{transform:rotate(180deg)}
+.foldbody{padding:6px 18px 18px;border-top:1px solid var(--line)}
+.foldbody[hidden]{display:none}
+.foldbody>.step:first-child{margin-top:8px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:max(340px,52vh);overflow:auto;margin-bottom:12px}
+.chat:empty{display:none}
+.chat div{white-space:pre-wrap;background:var(--soft);border-radius:14px 14px 14px 4px;padding:10px 14px;max-width:86%;align-self:flex-start}
+.chat div.me{background:var(--accsoft);align-self:flex-end;border-radius:14px 14px 4px 14px}
+.log{white-space:pre-wrap;font:12px/1.5 Consolas,ui-monospace,monospace;background:var(--soft);border-radius:10px;padding:10px;max-height:180px;overflow:auto;margin-top:10px}
+img.res,video.res{display:block;max-width:100%;max-height:520px;border-radius:12px;margin:12px 0 4px}
+.dl{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--acc);text-decoration:none;font-weight:600}
+.dl span{min-width:0;overflow-wrap:anywhere}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.tool{display:flex;flex-direction:column;gap:10px;margin:0}
+.tool .top{display:flex;gap:12px;align-items:center}
+.tool .top .hi{width:40px;height:40px;border-radius:11px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none}
+.tool .top b{display:block}
+.tool p{margin:0;color:var(--mute);flex:1}
+.tool progress{width:100%}
+.overlay{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;padding:20px;z-index:50;text-align:center}
+.overlay.show{display:grid}
+.welcome{max-width:460px;width:100%}
+.welcome .logo{width:64px;height:64px;border-radius:18px;margin:0 auto 14px}
+.welcome .logo svg{width:34px;height:34px}
+.welcome .duo{margin-top:22px}
+.welcome .duo button{flex-direction:column;padding:20px 8px;font-size:17px;font-weight:600}
+.welcome .duo small{color:var(--mute);font-weight:400}
+.toast{position:fixed;right:18px;bottom:18px;max-width:380px;background:var(--card);border:1px solid var(--bad);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(10,10,40,.2);z-index:40;overflow-wrap:anywhere}
+/* Farbige Bereiche, runde Ecken und eigene Rollbalken */
+:root{color-scheme:light;--bg:#e9ebf4;--line:#d5d9e8;--c1:#6d5ae6;--c2:#1f7ae0;--c3:#0f9d7a;--c4:#c77708}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0d13;--line:#343b54;--c1:#a18bff;--c2:#57a6ff;--c3:#3fd1a8;--c4:#f2ae49}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+section .card{--c:var(--c1);border-color:color-mix(in srgb,var(--c) 38%,var(--line));border-radius:18px}
+section .card:not(.models){background:linear-gradient(180deg,color-mix(in srgb,var(--c) 11%,var(--card)),var(--card) 90px)}
+.card.models{background:color-mix(in srgb,var(--c1) 9%,var(--card))}
+section .chatcard{--c:var(--c2)}section .outcard{--c:var(--c3)}section .result .card{--c:var(--c4)}
+.card h3{color:var(--c,var(--acc))}
+#gpubox .card:nth-child(even),.tools .card:nth-child(3n+2){--c:var(--c2)}.tools .card:nth-child(3n){--c:var(--c3)}
+.say,.prompt{background:var(--soft);border-radius:14px}
+.log,.combo-list{border-radius:12px}
+details.tech{margin-top:12px}details.tech summary{cursor:pointer;color:var(--mute);font-size:13px}
+#image,#video{max-width:1560px}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.cols>*{min-width:0}
+@media(min-width:1180px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .cols .chat{height:max(300px,calc(100vh - 430px));max-height:none}
+ .cols .chat:empty{display:flex}}
+@media(max-width:780px){
+ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ nav{height:auto;position:static;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{width:100%;padding-bottom:6px}
+ nav .tab{width:auto}
+ .badge{display:none}
+ .navfoot{margin:0;width:100%}
+ .item{grid-template-columns:auto minmax(0,1fr)}
+ .item .act{grid-column:2;align-items:flex-start;text-align:left}
+}
+</style></head><body>
+<nav>
+ <div class="brand"><span class="logo" data-icon="spark"></span>Flux GPT</div>
+ <button class="tab on" data-s="convert"><i data-icon="swap"></i><span data-t="nav_convert"></span></button>
+ <button class="tab" data-s="ocr"><i data-icon="pdf"></i><span data-t="nav_ocr"></span></button>
+ <button class="tab" data-s="image"><i data-icon="image"></i><span data-t="nav_image"></span></button>
+ <button class="tab" data-s="video"><i data-icon="video"></i><span data-t="nav_video"></span></button>
+ <button class="tab" disabled><i data-icon="audio"></i><span data-t="nav_audio"></span><span class="badge" data-t="soon"></span></button>
+ <button class="tab" data-s="gpu"><i data-icon="chip"></i><span data-t="nav_gpu"></span></button>
+ <button class="tab" data-s="tools"><i data-icon="wrench"></i><span data-t="nav_tools"></span></button>
+ <div class="navfoot">
+  <button class="lamp" id="lamp"><span class="dot"></span><span id="lamptext"></span></button>
+  <div class="duo"><button id="langbtn"><i data-icon="globe"></i><span></span></button><button id="themebtn"><i data-icon="moon"></i><span data-t="theme"></span></button></div>
+  <button id="stopall"><i data-icon="stop"></i><span data-t="stopall"></span></button>
+  <button id="quit"><i data-icon="power"></i><span data-t="quit"></span></button>
+ </div>
+</nav>
+<main>
+<section id="convert" class="on">
+ <header><span class="hi" data-icon="swap"></span><div><h2 data-t="nav_convert"></h2><p data-t="convert_hint"></p></div></header>
+ <div class="card">
+  <label class="drop"><i data-icon="upload"></i><b data-t="drop_files"></b><span data-t="drop_files_sub"></span><input type="file" multiple hidden></label>
+  <div class="files"></div>
+  <span class="label" data-t="target"></span><div class="chips" id="targets"></div>
+  <div class="need"></div>
+  <div class="row end"><button class="go" data-icon="swap" data-t="convert_go"></button></div>
+ </div><div class="result"></div>
+</section>
+
+<section id="ocr">
+ <header><span class="hi" data-icon="pdf"></span><div><h2 data-t="nav_ocr"></h2><p data-t="ocr_hint"></p></div></header>
+ <div class="card">
+  <label class="drop"><i data-icon="pdf"></i><b data-t="drop_ocr"></b><span>PDF · JPG · PNG · TIFF</span><input type="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff"></label>
+  <div class="files"></div>
+  <span class="label" data-t="languages"></span>
+  <div class="combo" id="combo">
+   <button class="combo-btn" id="combobtn"><i data-icon="globe"></i><span></span><i data-icon="down"></i></button>
+   <div class="combo-panel" id="combopanel" hidden><input type="text" id="langsearch" data-ph="search_lang" autocomplete="off"><div class="combo-list" id="combolist"></div></div>
+  </div>
+  <div class="chips" id="langtags" style="margin-top:10px"></div>
+  <div class="opts">
+   <label class="check"><input type="checkbox" id="merge"><span data-t="opt_merge"></span></label>
+   <label class="check"><input type="checkbox" id="text"><span data-t="opt_text"></span></label>
+   <label class="check"><input type="checkbox" id="redo"><span data-t="opt_redo"></span></label>
+   <label class="check"><span data-t="resolution"></span><select id="ppi" style="margin-left:auto"><option value="0" data-t="original"></option><option>300</option><option>240</option><option>200</option><option>150</option><option>144</option><option>120</option><option>96</option></select></label>
+  </div>
+  <div class="need"></div>
+  <div class="row end"><button class="go" data-icon="search" data-t="ocr_go"></button></div>
+ </div><div class="result"></div>
+</section>
+
+<section id="image">
+ <header><span class="hi" data-icon="image"></span><div><h2 data-t="nav_image"></h2><p data-t="image_hint"></p></div></header>
+ <div class="card models"></div>
+ <div class="cols"><div class="card chatcard"><h3><i data-icon="chat"></i><span data-t="idea"></span></h3><div class="chat"></div><textarea class="say" rows="2" data-ph="say_image"></textarea>
+  <div class="row end"><button class="reset" data-icon="trash" data-t="reset"></button><button class="send primary" data-icon="send" data-t="send"></button></div></div>
+ <div><div class="card outcard"><h3><i data-icon="spark"></i><span data-t="make"></span></h3><label class="drop slim"><i data-icon="image"></i><span data-t="drop_ref_image"></span><input type="file" hidden accept=".png,.jpg,.jpeg,.webp"></label><div class="files"></div>
+  <span class="label" data-t="prompt"></span><textarea class="prompt" rows="4" data-ph="prompt_ph"></textarea>
+  <div class="row end"><select class="size"><option value="1024x1024">1:1 · 1024×1024</option><option value="768x768">1:1 · 768×768</option><option value="1280x720">16:9 · 1280×720</option><option value="1024x576">16:9 · 1024×576</option><option value="1024x768">4:3 · 1024×768</option><option value="768x1152">2:3 · 768×1152</option></select><button class="go gen" data-icon="spark" data-t="generate"></button></div></div>
+ <div class="result"></div></div></div>
+</section>
+
+<section id="video">
+ <header><span class="hi" data-icon="video"></span><div><h2 data-t="nav_video"></h2><p data-t="video_hint"></p></div></header>
+ <div class="card models"></div>
+ <div class="cols"><div class="card chatcard"><h3><i data-icon="chat"></i><span data-t="idea"></span></h3><div class="chat"></div><textarea class="say" rows="2" data-ph="say_video"></textarea>
+  <div class="row end"><button class="reset" data-icon="trash" data-t="reset"></button><button class="send primary" data-icon="send" data-t="send"></button></div></div>
+ <div><div class="card outcard"><h3><i data-icon="spark"></i><span data-t="make"></span></h3><label class="drop slim"><i data-icon="image"></i><span data-t="drop_ref_video"></span><input type="file" hidden accept=".png,.jpg,.jpeg,.webp"></label><div class="files"></div>
+  <span class="label" data-t="prompt"></span><textarea class="prompt" rows="4" data-ph="prompt_ph"></textarea>
+  <div class="row end"><select class="size"><option value="1024x576">16:9 · 1024×576</option><option value="768x432">16:9 · 768×432</option><option value="1280x720">16:9 · 1280×720</option><option value="576x1024">9:16 · 576×1024</option></select><select class="seconds"><option value="3">3 s</option><option value="4">4 s</option><option value="5">5 s</option></select><button class="go gen" data-icon="spark" data-t="generate"></button></div></div>
+ <div class="result"></div></div></div>
+</section>
+
+<section id="gpu">
+ <header><span class="hi" data-icon="chip"></span><div><h2 data-t="gpu_title"></h2><p data-t="gpu_hint"></p></div></header>
+ <div class="row" style="margin:0 0 14px"><button class="primary" id="gpucheck" data-icon="search" data-t="check_now"></button></div><div id="gpubox"></div>
+</section>
+
+<section id="tools">
+ <header><span class="hi" data-icon="wrench"></span><div><h2 data-t="nav_tools"></h2><p data-t="tools_hint"></p></div></header>
+ <div class="tools" id="toolgrid"></div><p class="hint card" id="outdir" style="margin-top:16px"></p>
+</section>
+</main>
+<div class="overlay" id="welcome"><div class="welcome">
+ <span class="logo" data-icon="spark"></span><h2>Flux GPT</h2><p class="hint">Sprache wählen · Choose your language</p>
+ <div class="duo"><button data-lang="de">Deutsch<small>Weiter auf Deutsch</small></button><button data-lang="en">English<small>Continue in English</small></button></div>
+</div></div>
+<div class="overlay" id="gone"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const token=new URLSearchParams(location.search).get('token');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const ICONS={
+ spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 4v3M20.500 5.500h-3',
+ swap:'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4',
+ pdf:'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 15h6M9 18h4',
+ image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',
+ video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+ audio:'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4',
+ chip:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4',
+ wrench:'M14.5 6.5a4 4 0 015-3.900l-2.600 2.600.4 2.500 2.500.4 2.600-2.600a4 4 0 01-5.200 5L9 18.700a2.100 2.100 0 01-3-3l8.200-8.200a4 4 0 01.3-1z',
+ globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+ moon:'M20 14.500A8 8 0 019.500 4a8 8 0 1010.500 10.500z',
+ stop:'M7 7h10v10H7z',power:'M12 3v9M7 6.500a8 8 0 1010 0',
+ upload:'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
+ download:'M12 4v12M7 11l5 5 5-5M4 20h16',
+ file:'M14 3H6v18h12V7zM14 3v4h4',
+ close:'M6 6l12 12M18 6L6 18',down:'M6 9l6 6 6-6',
+ search:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+ send:'M4 12l16-8-6 16-3-6z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+ chat:'M4 5h16v11H9l-5 4z',warn:'M12 3l10 18H2zM12 10v4M12 17.500h.01',plus:'M12 5v14M5 12h14'};
+function icon(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',ICONS[n]);s.append(p);return s}
+function btn(text,ic,cls){const b=el('button',null,cls);if(ic)b.append(icon(ic));b.append(el('span',text));return b}
+
+// ---------- Sprache ----------
+const T={de:{
+ nav_convert:'Dateiwandler',nav_ocr:'PDF & Texterkennung',nav_image:'Bilder',nav_video:'Videos',nav_audio:'Audio',nav_gpu:'Grafikkarte',nav_tools:'Werkzeuge',soon:'bald',
+ theme:'Design',stopall:'Alles stoppen',quit:'Beenden',
+ convert_hint:'Bilder, Videos, Audio und Dokumente umwandeln. Die Originale bleiben unverändert.',
+ drop_files:'Dateien hierher ziehen',drop_files_sub:'oder klicken zum Auswählen',target:'Zielformat',choose_first:'Wähle zuerst eine oder mehrere Dateien.',no_common:'Für diese Dateien gibt es kein gemeinsames Zielformat.',convert_go:'Umwandeln',
+ ocr_hint:'Macht PDFs und Scans durchsuchbar.',drop_ocr:'PDF oder Scan hierher ziehen',languages:'Sprachen im Dokument',search_lang:'Sprache suchen …',pick_lang:'Sprache wählen …',installed:'Installiert',more_langs:'Weitere Sprachen (werden geladen)',load:'Laden',loading:'Lädt …',no_match:'Keine Sprache gefunden.',
+ opt_merge:'Zu einem PDF zusammenführen',opt_text:'Zusätzlich als Textdatei',opt_redo:'Vorhandene OCR erneuern',resolution:'Auflösung (PPI)',original:'Original',ocr_go:'Text erkennen',
+ image_hint:'Beschreibe deine Idee im Chat. Bilder lassen sich auch bearbeiten.',video_hint:'Kurze Videos von 3 bis 5 Sekunden, ohne Ton.',make:'Erzeugen',tech:'Technische Details',idea:'Idee besprechen',say_image:'Was soll entstehen?',say_video:'Was soll passieren?',reset:'Chat leeren',send:'Senden',
+ drop_ref_image:'Optional: Bild zum Bearbeiten',drop_ref_video:'Optional: Startbild',prompt:'Prompt',prompt_ph:'Kommt aus dem Chat und lässt sich frei ändern',generate:'Generieren',
+ gpu_title:'Grafikkarte und Vulkan',gpu_hint:'Treiber, erkannte Geräte und ob beim letzten Lauf wirklich die Grafikkarte genutzt wurde.',check_now:'Jetzt prüfen',
+ tools_hint:'Hilfsprogramme für Dateiwandler und Texterkennung. Fehlende holst du hier mit einem Klick.',found:'Installiert',missing:'Fehlt',install:'Installieren',open_page:'Download-Seite öffnen',update:'Aktualisieren',
+ p_ffmpeg:'Wandelt Bilder, Videos und Audio um.',p_magick:'Für HEIC-Fotos vom Handy und ICO-Symbole.',p_pandoc:'Wandelt Markdown-Dateien um.',p_tesseract:'Erkennt Text in Bildern. Es öffnet sich das Installationsfenster.',p_ocrmypdf:'Macht PDFs durchsuchbar und wandelt PDF in Bilder. Lädt auch Python.',p_libreoffice:'Optional: für Word-, Excel- und PowerPoint-Dateien.',
+ need:'Dafür fehlt noch: ',results:'Ergebnisse: ',models_in:'Modelle: ',
+ step_chat:'Sprachmodell (erforderlich)',step_image:'Bildmodell',step_video:'Videomodell',step_engine:'Engines',models:'Modelle',downloaded:'Heruntergeladen',not_loaded:'Nicht geladen',file_missing:'Datei fehlt',lacks:'Fehlt: ',approx:' · ca. ',download:'Laden',cancel:'Abbrechen',remove:'Entfernen',remove_tip:'Entfernt nur den Eintrag, nicht die Datei',old_engine:'Aus Flux Studio V6.4. Bei Ladefehlern aktualisieren.',present:'Vorhanden',
+ ready:'Alles bereit',not_ready:'Noch nicht bereit',still:'Noch nötig: ',n_chat:'Sprachmodell laden',n_image:'Bildmodell laden',n_video:'Videomodell laden',
+ add_model:'Eigenes Modell hinzufügen',choose:'Wählen …',add:'Hinzufügen',m_name:'Name',m_main_chat:'Modelldatei (.gguf)',m_proj_chat:'Projektor für Bilder (optional)',m_main_image:'Modell- bzw. Diffusionsdatei',m_vae_o:'VAE (optional)',m_llm_o:'Text-Encoder LLM (optional)',m_clip:'CLIP-L (optional)',m_t5_o:'T5 (optional)',m_proj:'Vision-Projektor (optional)',m_main_video:'Diffusionsdatei',m_vae:'VAE',m_t5:'T5 / UMT5',m_steps:'Schritte (optional)',m_cfg:'CFG (optional)',m_extra:'Zusatz-Parameter (optional)',
+ uploading:'Lade hoch …',prompt_set:'✓ Prompt unten eingetragen.',
+ g_card:'Grafikkarte und Treiber',g_driver:'Treiber',g_from:'vom',g_nocard:'Keine Karte gemeldet.',g_vk:'Vulkan ist installiert (vulkan-1.dll)',g_novk:'Vulkan fehlt. Bitte den aktuellen Grafiktreiber von AMD, NVIDIA oder Intel installieren.',g_noengine:'Engine noch nicht geladen (bei „Bilder“ oder „Videos“ unter Engines).',g_sees:'Die Engine sieht die Grafikkarte über Vulkan:',g_nodev:'Die Engine meldet kein Vulkan-Gerät.',g_used:'Die Grafikkarte wurde genutzt. Lauf um ',g_unused:'Kein Nachweis für die Grafikkarte. Lauf um ',g_norun:'Seit dem Start noch kein Lauf. Die Nutzung zeigt sich nach dem ersten Chat oder Bild.',
+ l_checking:'Grafikkarte wird geprüft …',l_ok:'Vulkan: Grafikkarte erkannt',l_nocard:'Vulkan: keine Karte erkannt',l_noengine:'Vulkan da, Engines fehlen',l_novk:'Vulkan nicht gefunden',l_fail:'Prüfung fehlgeschlagen',
+ confirm_quit:'Flux GPT ganz beenden? Alle Aufträge und Downloads werden gestoppt.',gone_lost:'Flux GPT läuft nicht mehr. Du kannst das Fenster schließen.',gone_quit:'Flux GPT wurde beendet. Du kannst das Fenster schließen.'
+},en:{
+ nav_convert:'File converter',nav_ocr:'PDF & OCR',nav_image:'Images',nav_video:'Videos',nav_audio:'Audio',nav_gpu:'Graphics card',nav_tools:'Tools',soon:'soon',
+ theme:'Theme',stopall:'Stop all',quit:'Quit',
+ convert_hint:'Convert images, videos, audio and documents. Your originals stay untouched.',
+ drop_files:'Drop files here',drop_files_sub:'or click to choose',target:'Target format',choose_first:'Choose one or more files first.',no_common:'These files have no target format in common.',convert_go:'Convert',
+ ocr_hint:'Makes PDFs and scans searchable.',drop_ocr:'Drop a PDF or scan here',languages:'Languages in the document',search_lang:'Search language …',pick_lang:'Choose language …',installed:'Installed',more_langs:'More languages (will be downloaded)',load:'Download',loading:'Downloading …',no_match:'No language found.',
+ opt_merge:'Merge into one PDF',opt_text:'Also save as text file',opt_redo:'Redo existing OCR',resolution:'Resolution (PPI)',original:'Original',ocr_go:'Recognise text',
+ image_hint:'Describe your idea in the chat. You can also edit images.',video_hint:'Short videos of 3 to 5 seconds, without sound.',idea:'Discuss your idea',make:'Create',tech:'Technical details',say_image:'What should be created?',say_video:'What should happen?',reset:'Clear chat',send:'Send',
+ drop_ref_image:'Optional: image to edit',drop_ref_video:'Optional: start image',prompt:'Prompt',prompt_ph:'Filled in from the chat, edit as you like',generate:'Generate',
+ gpu_title:'Graphics card and Vulkan',gpu_hint:'Driver, detected devices and whether the last run really used the graphics card.',check_now:'Check now',
+ tools_hint:'Helper programs for conversion and OCR. Install missing ones with one click.',found:'Installed',missing:'Missing',install:'Install',open_page:'Open download page',update:'Update',
+ p_ffmpeg:'Converts images, videos and audio.',p_magick:'For HEIC photos from phones and ICO icons.',p_pandoc:'Converts Markdown files.',p_tesseract:'Recognises text in images. Its setup window will open.',p_ocrmypdf:'Makes PDFs searchable and turns PDFs into images. Also downloads Python.',p_libreoffice:'Optional: for Word, Excel and PowerPoint files.',
+ need:'Still needed: ',results:'Results: ',models_in:'Models: ',
+ step_chat:'Language model (required)',step_image:'Image model',step_video:'Video model',step_engine:'Engines',models:'Models',downloaded:'Downloaded',not_loaded:'Not downloaded',file_missing:'File missing',lacks:'Missing: ',approx:' · about ',download:'Download',cancel:'Cancel',remove:'Remove',remove_tip:'Removes the entry only, not the file',old_engine:'From Flux Studio V6.4. Update if models fail to load.',present:'Available',
+ ready:'Everything ready',not_ready:'Not ready yet',still:'Still needed: ',n_chat:'download a language model',n_image:'download an image model',n_video:'download a video model',
+ add_model:'Add your own model',choose:'Browse …',add:'Add',m_name:'Name',m_main_chat:'Model file (.gguf)',m_proj_chat:'Projector for images (optional)',m_main_image:'Model or diffusion file',m_vae_o:'VAE (optional)',m_llm_o:'Text encoder LLM (optional)',m_clip:'CLIP-L (optional)',m_t5_o:'T5 (optional)',m_proj:'Vision projector (optional)',m_main_video:'Diffusion file',m_vae:'VAE',m_t5:'T5 / UMT5',m_steps:'Steps (optional)',m_cfg:'CFG (optional)',m_extra:'Extra parameters (optional)',
+ uploading:'Uploading …',prompt_set:'✓ Prompt entered below.',
+ g_card:'Graphics card and driver',g_driver:'Driver',g_from:'dated',g_nocard:'No card reported.',g_vk:'Vulkan is installed (vulkan-1.dll)',g_novk:'Vulkan is missing. Please install the current graphics driver from AMD, NVIDIA or Intel.',g_noengine:'Engine not downloaded yet (under Engines in “Images” or “Videos”).',g_sees:'The engine sees the graphics card through Vulkan:',g_nodev:'The engine reports no Vulkan device.',g_used:'The graphics card was used. Run at ',g_unused:'No evidence of the graphics card. Run at ',g_norun:'No run since start. Usage shows after the first chat or image.',
+ l_checking:'Checking graphics card …',l_ok:'Vulkan: graphics card detected',l_nocard:'Vulkan: no card detected',l_noengine:'Vulkan found, engines missing',l_novk:'Vulkan not found',l_fail:'Check failed',
+ confirm_quit:'Quit Flux GPT completely? All jobs and downloads will stop.',gone_lost:'Flux GPT is no longer running. You can close this window.',gone_quit:'Flux GPT has quit. You can close this window.'
+}};
+let lang='de',D=null;
+const t=k=>T[lang][k]??k;
+const LANGS={deu:['Deutsch','German'],eng:['Englisch','English'],fra:['Französisch','French'],spa:['Spanisch','Spanish'],ita:['Italienisch','Italian'],por:['Portugiesisch','Portuguese'],nld:['Niederländisch','Dutch'],pol:['Polnisch','Polish'],ces:['Tschechisch','Czech'],slk:['Slowakisch','Slovak'],slv:['Slowenisch','Slovenian'],hrv:['Kroatisch','Croatian'],srp:['Serbisch','Serbian'],hun:['Ungarisch','Hungarian'],ron:['Rumänisch','Romanian'],bul:['Bulgarisch','Bulgarian'],ell:['Griechisch','Greek'],rus:['Russisch','Russian'],ukr:['Ukrainisch','Ukrainian'],tur:['Türkisch','Turkish'],dan:['Dänisch','Danish'],swe:['Schwedisch','Swedish'],nor:['Norwegisch','Norwegian'],fin:['Finnisch','Finnish'],isl:['Isländisch','Icelandic'],est:['Estnisch','Estonian'],lav:['Lettisch','Latvian'],lit:['Litauisch','Lithuanian'],sqi:['Albanisch','Albanian'],lat:['Latein','Latin'],ara:['Arabisch','Arabic'],heb:['Hebräisch','Hebrew'],fas:['Persisch','Persian'],hin:['Hindi','Hindi'],ben:['Bengalisch','Bengali'],urd:['Urdu','Urdu'],tha:['Thai','Thai'],vie:['Vietnamesisch','Vietnamese'],ind:['Indonesisch','Indonesian'],chi_sim:['Chinesisch (vereinfacht)','Chinese (simplified)'],chi_tra:['Chinesisch (traditionell)','Chinese (traditional)'],jpn:['Japanisch','Japanese'],kor:['Koreanisch','Korean'],frk:['Deutsch (Fraktur)','German (Fraktur)']};
+const langName=c=>LANGS[c]?.[lang==='en'?1:0]||c;
+
+$$('[data-icon]').forEach(e=>{const i=icon(e.dataset.icon);if(e.tagName==='I')e.replaceWith(i);else e.prepend(i)});
+function applyLang(){document.documentElement.lang=lang;
+ $$('[data-t]').forEach(e=>{const s=t(e.dataset.t);if(e.tagName==='BUTTON'){let sp=$('span',e);if(!sp){sp=el('span');e.append(sp)}sp.textContent=s}else e.textContent=s});
+ $$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+ $('#langbtn span').textContent=lang==='de'?'English':'Deutsch';}
+const systemDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const setTheme=v=>document.documentElement.dataset.theme=v||(systemDark?'dark':'light');
+setTheme('');
+
+// ---------- Server ----------
+async function api(path,opt={}){opt.headers={'X-Session-Token':token};const r=await fetch(path,opt);const d=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw new Error(d.error||r.status);return d}
+const post=p=>api(p,{method:'POST'});
+let toastTimer;
+function toast(msg){const b=$('#toast');b.textContent=msg;b.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>b.hidden=true,9000);b.onclick=()=>b.hidden=true}
+const gb=n=>(n/1e9).toFixed(1).replace('.',lang==='de'?',':'.')+' GB';
+const running=new Set(),active=j=>j&&['queued','running'].includes(j.status);
+const jobFor=ref=>D?.downloads.find(j=>j.ref===ref);
+
+// ---------- Dateien ----------
+const picked={};
+const KIND={image:'jpg jpeg jfif png webp bmp tif tiff gif avif heic heif ico',video:'mp4 mkv mov webm avi m4v wmv mpg mpeg flv ts 3gp',audio:'mp3 wav flac m4a opus ogg aac wma aif aiff',text:'docx doc odt rtf txt html htm',sheet:'xlsx xls ods csv',slides:'pptx ppt odp',pdf:'pdf',md:'md'};
+const OUT={image:'jpg png webp bmp tiff gif avif heic ico',video:'mp4 mkv mov webm gif mp3 wav flac m4a opus ogg',audio:'mp3 wav flac m4a opus ogg',text:'pdf docx odt rtf txt html',sheet:'pdf xlsx ods csv',slides:'pdf pptx odp',pdf:'docx png jpg',md:'html docx odt rtf txt'};
+const ext=n=>n.split('.').pop().toLowerCase();
+const kindOf=n=>Object.keys(KIND).find(k=>KIND[k].split(' ').includes(ext(n)));
+const fileIcon=n=>({image:'image',video:'video',audio:'audio',pdf:'pdf'})[kindOf(n)]||'file';
+let target='';
+function targetList(){const files=picked.convert||[];if(!files.length)return[];const of=f=>{const k=kindOf(f.name);return k?OUT[k].split(' '):[]};return of(files[0]).filter(x=>files.every(f=>of(f).includes(x)))}
+function renderTargets(){const box=$('#targets'),list=targetList();if(!list.includes(target))target=list[0]||'';box.textContent='';
+ if(!list.length)box.append(el('span',t((picked.convert||[]).length?'no_common':'choose_first'),'hint'));
+ for(const x of list){const b=el('button',x.toUpperCase(),'chip'+(x===target?' on':''));b.onclick=()=>{target=x;renderTargets()};box.append(b)}
+ $('#convert .go').disabled=running.has('convert')||!target;renderNeed()}
+function convertNeeds(){const need=new Set();for(const f of picked.convert||[]){const k=kindOf(f.name),x=ext(f.name);if(!target)continue;
+  if(k==='image')need.add(['heic','heif','ico'].includes(target)||['heic','heif'].includes(x)?'magick':'ffmpeg');
+  else if(k==='video'||k==='audio')need.add('ffmpeg');else if(k==='md')need.add('pandoc');else if(k==='pdf'&&target!=='docx')need.add('ocrmypdf');else if(k)need.add('libreoffice')}
+ return[...need]}
+// Zeigt fehlende Programme dort, wo man sie braucht, mit Knopf zum Installieren.
+function renderNeed(){if(!D)return;for(const[id,needs]of[['convert',convertNeeds()],['ocr',['tesseract','ocrmypdf']]]){const box=$('#'+id+' .need');box.textContent='';
+  for(const tool of D.tools.filter(x=>needs.includes(x.id)&&!x.found)){const b=el('div',null,'banner');b.append(icon('warn'));const txt=el('div');txt.append(el('b',t('need')+tool.name),el('div',t('p_'+tool.id),'hint'));b.append(txt,toolAction(tool));box.append(b)}}}
+for(const s of $$('section')){const d=$('.drop',s);if(!d)continue;const i=$('input',d);
+ const take=list=>{picked[s.id]=i.multiple?[...list]:[...list].slice(0,1);const box=$('.files',s);box.textContent='';
+  picked[s.id].forEach((f,n)=>{const row=el('div',null,'file'),x=el('button');x.append(icon('close'));x.title=t('remove');x.onclick=()=>{i.value='';take(picked[s.id].filter((_,k)=>k!==n))};row.append(icon(fileIcon(f.name)),el('span',f.name),x);box.append(row)});
+  if(s.id==='convert')renderTargets()};
+ i.onchange=()=>take(i.files);d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');take(e.dataTransfer.files)}}
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+$$('nav .tab[data-s]').forEach(b=>b.onclick=()=>{$$('nav .tab,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.s).classList.add('on');scrollTo(0,0);refresh()});
+
+// ---------- Aufträge ----------
+async function watch(id,onUpdate){for(;;){const j=await api('/api/job/'+id);onUpdate(j);if(!active(j))return j;await new Promise(r=>setTimeout(r,900))}}
+function show(box,j,id){box.textContent='';const c=el('div',null,'card');c.append(el('b',j.message,j.status==='error'?'bad':j.status==='done'?'ok':''));
+ if(active(j)){const row=el('div',null,'row'),p=el('progress'),b=btn(t('cancel'),'close','small');b.onclick=()=>post(`/api/job/${id}/cancel`);row.append(p,b);c.append(row)}
+ j.files.forEach((name,n)=>{const url=`/api/file/${id}/${n}?token=${token}`;if(/\.(png|jpe?g|webp)$/i.test(name)&&j.files.length<5){const i=el('img',null,'res');i.src=url+'&view=1';c.append(i)}if(/\.mp4$/i.test(name)){const v=el('video',null,'res');v.controls=true;v.src=url+'&view=1';c.append(v)}const a=el('a',null,'dl');a.href=url;a.append(icon('download'),el('span',name));c.append(a)});
+ if(j.log&&j.status!=='done'){const d=el('details',null,'tech');d.open=box.dataset.tech==='1'||j.status==='error';const sm=el('summary',t('tech'));sm.onclick=()=>box.dataset.tech=d.open?'':'1';d.append(sm,el('div',j.log,'log'));c.append(d)}box.append(c)}
+async function start(section,path,fields){const s=$('#'+section),b=$('.gen',s)||$('.go',s),box=$('.result',s);const fd=new FormData();for(const[k,v]of fields)fd.append(k,v);for(const f of picked[section]||[])fd.append('file',f,f.name);
+ running.add(section);b.disabled=true;box.textContent='';box.append(el('div',t('uploading'),'card'));
+ try{const{id}=await api(path,{method:'POST',body:fd});let last='';await watch(id,j=>{const k=JSON.stringify(j);if(k!==last){last=k;show(box,j,id)}})}catch(e){box.textContent='';box.append(el('div',e.message,'card bad'))}running.delete(section);b.disabled=false;refresh(true)}
+$('#convert .go').onclick=()=>start('convert','/api/convert',[['target',target]]);
+$('#ocr .go').onclick=()=>start('ocr','/api/ocr',[...[...chosen].filter(c=>D.languages.includes(c)).map(c=>['lang',c]),['ppi',$('#ppi').value],...['redo','merge','text'].map(k=>[k,$('#'+k).checked?'1':''])]);
+$('#image .gen').onclick=()=>start('image','/api/image',[['prompt',$('#image .prompt').value],['size',$('#image .size').value]]);
+$('#video .gen').onclick=()=>start('video','/api/video',[['prompt',$('#video .prompt').value],['size',$('#video .size').value],['seconds',$('#video .seconds').value]]);
+for(const studio of ['image','video']){const s=$('#'+studio),log=$('.chat',s),say=$('.say',s),send=$('.send',s);let history=[];
+ const parts=text=>text.split(/\[\s*\/?\s*AUFTRAG\s*\]/i).map(x=>x.trim());
+ const add=(text,me)=>{const d=el('div',text,me?'me':'');log.append(d);log.scrollTop=log.scrollHeight;return d};
+ send.onclick=async()=>{const q=say.value.trim();if(!q||send.disabled)return;say.value='';send.disabled=true;running.add('chat'+studio);add(q,true);history.push({role:'user',content:q});const b=add('…');
+  const fd=new FormData();fd.append('studio',studio);fd.append('messages',JSON.stringify(history));for(const f of picked[studio]||[])fd.append('file',f,f.name);
+  try{const{id}=await api('/api/chat',{method:'POST',body:fd});const j=await watch(id,j=>{b.textContent=parts(j.message)[0]||'…';if(active(j)){const c=btn(t('cancel'),'close','small');c.onclick=()=>post(`/api/job/${id}/cancel`);b.append(document.createElement('br'),c)}});if(j.status!=='done')throw new Error(j.message);
+   history.push({role:'assistant',content:j.message});const[before,order,...after]=parts(j.message);
+   if(order){$('.prompt',s).value=order;b.textContent=[before,...after,t('prompt_set')].filter(Boolean).join('\n\n')}else b.textContent=[before,...after].filter(Boolean).join('\n\n')}
+  catch(e){b.textContent=e.message;b.className='bad';history.pop();say.value=q}running.delete('chat'+studio);send.disabled=false;refresh(true)};
+ say.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.click()}};
+ $('.reset',s).onclick=()=>{history=[];log.textContent='';$('.prompt',s).value=''}}
+
+// ---------- OCR-Sprachen: Auswahlmenü mit Suche ----------
+let chosen=new Set(['deu','eng']),busyLang='';
+function renderLangs(){if(!D)return;const have=D.languages,sel=[...chosen].filter(c=>have.includes(c));
+ $('#combobtn span').textContent=sel.length?sel.map(langName).join(', '):t('pick_lang');
+ const tags=$('#langtags');tags.textContent='';for(const c of sel){const tag=el('span',langName(c),'tag'),x=el('button');x.append(icon('close'));x.title=t('remove');x.onclick=()=>{chosen.delete(c);renderLangs()};tag.append(x);tags.append(tag)}
+ const list=$('#combolist'),top=list.scrollTop,q=$('#langsearch').value.trim().toLowerCase();list.textContent='';
+ const match=c=>!q||(LANGS[c]||[c]).concat(c).some(n=>n.toLowerCase().includes(q));
+ const byName=(a,b)=>langName(a).localeCompare(langName(b),lang);
+ const inst=have.filter(match).sort(byName),more=Object.keys(LANGS).filter(c=>!have.includes(c)&&match(c)).sort(byName);
+ if(inst.length)list.append(el('div',t('installed'),'group'));
+ for(const c of inst){const l=el('label',null,'opt'),i=el('input');i.type='checkbox';i.checked=chosen.has(c);i.dataset.code=c;i.onchange=()=>{i.checked?chosen.add(c):chosen.delete(c);renderLangs()};l.append(i,el('span',langName(c)),el('small',c));list.append(l)}
+ if(more.length)list.append(el('div',t('more_langs'),'group'));
+ for(const c of more){const row=el('div',null,'opt'),b=btn(t(busyLang===c?'loading':'load'),'download','small');b.disabled=!!busyLang;
+  b.onclick=async()=>{busyLang=c;renderLangs();try{const d=await post('/api/ocr/language?code='+c);D.languages=d.languages;chosen.add(c)}catch(e){toast(e.message)}busyLang='';renderLangs()};row.append(el('span',langName(c)),b);list.append(row)}
+ if(!inst.length&&!more.length)list.append(el('div',t('no_match'),'group'));list.scrollTop=top}
+const panel=$('#combopanel');
+$('#combobtn').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){$('#langsearch').value='';renderLangs();$('#langsearch').focus()}};
+$('#langsearch').oninput=()=>{renderLangs();$('#combolist').scrollTop=0};
+document.addEventListener('click',e=>{if(!e.composedPath().includes($('#combo')))panel.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
+
+// ---------- Werkzeuge ----------
+function progressBox(job){const box=el('div',null,'act'),p=el('progress');if(job.percent){p.max=100;p.value=job.percent}const b=btn(t('cancel'),'close','small');b.onclick=async()=>{await post(`/api/job/${job.id}/cancel`);refresh()};box.append(p,el('small',job.message),b);return box}
+function toolAction(tool){const job=jobFor('tool-'+tool.id);if(active(job))return progressBox(job);
+ const box=el('div',null,'act');
+ if(tool.install){const b=btn(t(tool.found?'update':'install'),'download',tool.found?'small':'primary');b.disabled=tool.found&&['tesseract','ocrmypdf'].includes(tool.id);if(b.disabled)return box;
+  b.onclick=async()=>{b.disabled=true;try{await post('/api/install?id='+tool.id)}catch(e){toast(e.message)}refresh()};box.append(b)}
+ else if(tool.page&&!tool.found){const b=btn(t('open_page'),'globe');b.onclick=()=>post('/api/open?id='+tool.id).catch(e=>toast(e.message));box.append(b)}
+ if(job&&job.status==='error'&&!tool.found)box.append(el('small',job.message,'bad'));return box}
+const TOOLICON={ffmpeg:'video',magick:'image',pandoc:'file',tesseract:'search',ocrmypdf:'pdf',libreoffice:'file'};
+function renderTools(){const grid=$('#toolgrid');grid.textContent='';
+ for(const x of D.tools){const c=el('div',null,'card tool');c.dataset.tool=x.id;const top=el('div',null,'top'),hi=el('span',null,'hi');hi.append(icon(TOOLICON[x.id]));const name=el('div');name.append(el('b',x.name),el('span',t(x.found?'found':'missing'),'pill '+(x.found?'ok':'bad')));top.append(hi,name);c.append(top,el('p',t('p_'+x.id)),toolAction(x));grid.append(c)}
+ $('#outdir').textContent=t('results')+D.output+'  ·  '+t('models_in')+D.modelDir}
+
+// ---------- Modelle ----------
+const FIELDS={chat:[['main','m_main_chat'],['proj','m_proj_chat']],image:[['main','m_main_image'],['vae','m_vae_o'],['llm','m_llm_o'],['clip','m_clip'],['t5','m_t5_o'],['proj','m_proj']],video:[['main','m_main_video'],['vae','m_vae'],['t5','m_t5'],['llm','m_llm_o']]};
+function manualForm(kind){const d=el('details',null,'add');d.append(el('summary','＋ '+t('add_model')));const input=(ph,key)=>{const i=el('input');i.type='text';i.placeholder=ph;i.dataset.k=key;return i};
+ const first=el('div',null,'row');first.append(input(t('m_name'),'name'));d.append(first);
+ for(const[k,text]of FIELDS[kind]){const row=el('div',null,'row'),i=input(t(text),k),b=el('button',t('choose'));b.onclick=async()=>{b.disabled=true;try{const r=await post('/api/pick');if(r.path)i.value=r.path}catch(e){toast(e.message)}b.disabled=false};row.append(i,b);d.append(row)}
+ const more=el('div',null,'row');if(kind!=='chat')more.append(input(t('m_steps'),'steps'),input(t('m_cfg'),'cfg'));more.append(input(t('m_extra'),'extra'));d.append(more);
+ const add=btn(t('add'),'plus','primary'),row=el('div',null,'row end');row.append(add);d.append(row);
+ add.onclick=async()=>{const m={type:kind};$$('input',d).forEach(i=>m[i.dataset.k]=i.value);m.steps=parseInt(m.steps)||0;if(m.cfg)m.cfg=m.cfg.trim().replace(',','.');
+  try{await api('/api/models',{method:'POST',body:JSON.stringify(m)});$$('input',d).forEach(i=>i.value='');d.open=false;refresh()}catch(e){toast(e.message)}};return d}
+function modelList(studio,kind){const box=el('div');
+ for(const m of D.models.filter(m=>m.kind===kind)){const sel=D.choice[studio][kind==='chat'?'chat':'model']===m.id;const row=el('div',null,'item'+(sel?' sel':''));
+  const radio=el('input');radio.type='radio';radio.name=studio+kind;radio.checked=sel;radio.onchange=async()=>{await post(`/api/choice?studio=${studio}&kind=${kind}&id=${encodeURIComponent(m.id)}`);refresh()};
+  const name=el('div');name.append(el('b',m.name),el('small',m.note+(m.own?'':t('approx')+gb(m.size))));
+  if(!m.ready&&m.own)name.append(el('small',t('lacks')+m.missing.join(', ')));
+  const act=el('div',null,'act'),job=jobFor(m.id);
+  act.append(el('span',m.ready?t('downloaded'):t(m.own?'file_missing':'not_loaded'),'pill '+(m.ready?'ok':'bad')));
+  if(active(job))act.append(progressBox(job));
+  else if(!m.ready&&!m.own){const b=btn(t('download'),'download','small');b.onclick=async()=>{b.disabled=true;try{await post('/api/download/model?id='+m.id)}catch(e){toast(e.message)}refresh()};act.append(b)}
+  if(job&&job.status==='error'&&!m.ready)act.append(el('small',job.message,'bad'));
+  if(m.own){const b=btn(t('remove'),'trash','small');b.title=t('remove_tip');b.onclick=async()=>{await api('/api/models?id='+m.id,{method:'DELETE'});refresh()};act.append(b)}
+  row.append(radio,name,act);box.append(row)}
+ return box}
+function engineList(){const box=el('div');
+ for(const e of D.engines){const row=el('div',null,'item'),name=el('div');name.append(el('b',e.name));if(e.old)name.append(el('small',t('old_engine')));
+  const act=el('div',null,'act'),job=jobFor('engine-'+e.id);act.append(el('span',t(e.found?'present':'missing'),'pill '+(e.found?'ok':'bad')));
+  if(active(job))act.append(progressBox(job));else{const b=btn(t(e.found?'update':'download'),'download','small');b.onclick=async()=>{b.disabled=true;try{await post('/api/download/engine?id='+e.id)}catch(x){toast(x.message)}refresh()};act.append(b);if(job&&job.status==='error')act.append(el('small',job.message,'bad'))}
+  row.append(icon('chip'),name,act);box.append(row)}
+ return box}
+const panels={},folds={};
+function showFold(studio){const p=panels[studio];p.body.hidden=!folds[studio];p.head.setAttribute('aria-expanded',String(folds[studio]))}
+const step=(n,key)=>{const d=el('div',null,'step');d.append(el('i',n),el('span',t(key)));return d};
+function renderStudio(studio){const s=$('#'+studio),box=$('.models',s);
+ if(panels[studio]?.lang!==lang){const p=panels[studio]={lang,a:el('div'),b:el('div'),e:el('div'),head:el('button',null,'fold'),body:el('div',null,'foldbody')};
+  p.head.onclick=()=>{folds[studio]=p.body.hidden;showFold(studio);post(`/api/prefs?panel_${studio}=${folds[studio]?'open':'closed'}`).catch(e=>toast(e.message))};
+  p.body.append(step(1,'step_chat'),p.a,manualForm('chat'),step(2,'step_'+studio),p.b,manualForm(studio),step(3,'step_engine'),p.e);box.replaceChildren(p.head,p.body)}
+ const p=panels[studio];p.a.replaceChildren(modelList(studio,'chat'));p.b.replaceChildren(modelList(studio,studio));p.e.replaceChildren(engineList());
+ const has=(kind,id)=>D.models.some(m=>m.kind===kind&&m.id===id&&m.ready),eng=id=>D.engines.some(e=>e.id===id&&e.found);
+ const chatOK=has('chat',D.choice[studio].chat),genOK=has(studio,D.choice[studio].model);
+ const miss=[];if(!chatOK)miss.push(t('n_chat'));if(!eng('llama'))miss.push('llama.cpp');if(!genOK)miss.push(t('n_'+studio));if(!eng('sd'))miss.push('stable-diffusion.cpp');
+ // Zugeklappt zeigt die Kopfzeile, was gewählt ist, was fehlt und ob gerade geladen wird.
+ const name=(kind,id)=>D.models.find(m=>m.kind===kind&&m.id===id)?.name||'–';
+ const loads=D.downloads.filter(j=>active(j)&&(j.ref.startsWith('engine-')||D.models.some(m=>m.id===j.ref&&(m.kind==='chat'||m.kind===studio))));
+ const sum=el('span',null,'sum');sum.append(el('b',t('models')),el('small',name('chat',D.choice[studio].chat)+' · '+name(studio,D.choice[studio].model)));
+ if(miss.length)sum.append(el('small',t('still')+miss.join(' · '),'bad'));
+ for(const j of loads)sum.append(el('small',j.message));
+ const chev=icon('down');chev.classList.add('chev');
+ p.head.replaceChildren(icon('chip'),sum,el('span',miss.length?t('not_ready'):'✓ '+t('ready'),'pill '+(miss.length?'bad':'ok')),chev);
+ // Ohne eigene Wahl: offen, solange noch etwas fehlt.
+ folds[studio]??=D.panels[studio]?D.panels[studio]==='open':miss.length>0;showFold(studio);
+ $('.send',s).disabled=running.has('chat'+studio)||!(chatOK&&eng('llama'));
+ $('.gen',s).disabled=running.has(studio)||miss.length>0}
+
+// ---------- Status ----------
+let timer,busy=false,again=false,forced=false,loading=false,quitting=false,lastStatus='';
+function render(){renderLangs();renderTools();renderStudio('image');renderStudio('video');renderTargets()}
+async function refresh(force){if(force===true)forced=true;if(busy){again=true;return}busy=true;clearTimeout(timer);let next=60000;
+ try{const d=await api('/api/status'),key=JSON.stringify(d);D=d;
+  if(d.theme)setTheme(d.theme);$('#welcome').classList.toggle('show',!d.lang);
+  const l=d.lang||'de';if(l!==lang){lang=l;applyLang();lastStatus='';lampText();if(gpuData)renderGPU()}
+  // Nur neu zeichnen, wenn sich etwas geändert hat: so flackert nichts.
+  if(key!==lastStatus||forced){lastStatus=key;forced=false;render()}
+  loading=d.downloads.some(active);if(loading)next=1500}
+ catch(e){console.error(e)}busy=false;if(again){again=false;next=0}timer=setTimeout(refresh,next)}
+const setPref=q=>post('/api/prefs?'+q).then(()=>refresh(true)).catch(e=>toast(e.message));
+$$('#welcome button').forEach(b=>b.onclick=()=>setPref('lang='+b.dataset.lang));
+$('#langbtn').onclick=()=>setPref('lang='+(lang==='de'?'en':'de'));
+$('#themebtn').onclick=()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(v);setPref('theme='+v)};
+// Fenster schließen beendet das Programm: bei laufender Arbeit vorher nachfragen.
+window.addEventListener('beforeunload',e=>{if(!quitting&&(loading||running.size)){e.preventDefault();e.returnValue=''}});
+
+// ---------- Grafikkarte ----------
+let gpuData=null,lampState=['l_checking',''];
+function lampText(state,color){if(state)lampState=[state,color];$('#lamptext').textContent=t(lampState[0]);$('#lamp .dot').style.background=lampState[1]?`var(--${lampState[1]})`:''}
+function renderGPU(){const d=gpuData,box=$('#gpubox');box.textContent='';
+ const card=(title,ic,...n)=>{const c=el('div',null,'card'),h=el('h3');h.append(icon(ic),el('span',title));c.append(h,...n);box.append(c)};
+ card(t('g_card'),'chip',...(d.cards.length?d.cards.map(c=>el('div',`${c.Name} · ${t('g_driver')} ${c.DriverVersion}${c.DriverDate?' '+t('g_from')+' '+c.DriverDate:''}`)):[el('div',t('g_nocard'),'bad')]),el('div',(d.loader?'✓ ':'✗ ')+t(d.loader?'g_vk':'g_novk'),d.loader?'ok':'bad'));
+ let seen=false;
+ for(const e of d.engines){const n=[];if(!e.found)n.push(el('div',t('g_noengine'),'hint'));
+  else if(e.devices.length){seen=true;n.push(el('div','✓ '+t('g_sees'),'ok'),...e.devices.map(x=>el('div',x)))}
+  else n.push(el('div','✗ '+t('g_nodev'),'bad'),el('div',e.output,'log'));
+  const u=d.usage[e.engine];
+  if(u)n.push(el('div',(u.gpu?'✓ '+t('g_used'):t('g_unused'))+u.when+'. '+u.layers,u.gpu?'ok':'bad'),el('div',u.lines.join('\n'),'log'));
+  else if(e.found)n.push(el('div',t('g_norun'),'hint'));
+  card(e.name,'spark',...n)}
+ if(seen)lampText('l_ok','ok');else if(d.engines.some(e=>e.found))lampText('l_nocard','bad');else if(d.loader)lampText('l_noengine','acc');else lampText('l_novk','bad')}
+async function checkGPU(){const b=$('#gpucheck');b.disabled=true;lampText('l_checking','');
+ try{gpuData=await api('/api/gpu');renderGPU()}catch(e){$('#gpubox').textContent=e.message;lampText('l_fail','bad')}b.disabled=false}
+$('#gpucheck').onclick=checkGPU;$('#lamp').onclick=()=>$('[data-s=gpu]').click();
+
+// ---------- Beenden ----------
+function gone(key){quitting=true;const g=$('#gone');g.textContent=t(key);g.classList.add('show');clearTimeout(timer)}
+// Diese Verbindung hält die App am Leben: Fenster zu = Programm beendet.
+const alive=new EventSource('/api/alive?token='+token);let lost;
+alive.onopen=()=>{clearTimeout(lost);lost=null};
+alive.onerror=()=>{if(!lost)lost=setTimeout(()=>{alive.close();gone('gone_lost')},4000)};
+$('#quit').onclick=async()=>{if(!confirm(t('confirm_quit')))return;quitting=true;alive.close();try{await post('/api/quit')}catch(e){}gone('gone_quit');window.close()};
+$('#stopall').onclick=async()=>{await post('/api/stop');refresh()};
+applyLang();lampText();refresh();checkGPU();
+</script></body></html>
