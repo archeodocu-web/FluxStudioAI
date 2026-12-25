@@ -191,6 +191,14 @@ Schreibe weder Länge noch Auflösung in den Prompt, beides stellt der Nutzer im
 Du startest selbst nichts. Der Nutzer startet mit dem Knopf „Generieren“.`
 }
 
+// editHint gilt, wenn ein Bild zum Bearbeiten angehängt ist.
+func editHint() string {
+	if english() {
+		return "\nAn image is attached that the user wants to change. The prompt is then a short English editing instruction, however short: what to change and that everything else stays as it is."
+	}
+	return "\nEs ist ein Bild angehängt, das der Nutzer ändern möchte. Der Prompt ist dann eine kurze englische Änderungsanweisung, auch wenn sie kurz ist: was geändert wird und dass alles andere gleich bleibt."
+}
+
 func handleChat(w http.ResponseWriter, r *http.Request) {
 	fields, files, dir, err := readUpload(w, r)
 	if err != nil {
@@ -215,7 +223,11 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 	if len(history) > 24 {
 		history = history[len(history)-24:]
 	}
-	messages := []chatMessage{{"system", systemPrompt(studio)}}
+	system := systemPrompt(studio)
+	if studio == "image" && len(files) > 0 {
+		system += editHint()
+	}
+	messages := []chatMessage{{"system", system}}
 	for _, m := range history {
 		text, ok := m.Content.(string)
 		if ok && (m.Role == "user" || m.Role == "assistant") {
@@ -308,7 +320,7 @@ func parseSize(s string) (int, int, bool) {
 	a, b, ok := strings.Cut(s, "x")
 	w, e1 := strconv.Atoi(a)
 	h, e2 := strconv.Atoi(b)
-	return w, h, ok && e1 == nil && e2 == nil && w >= 256 && h >= 256 && w <= 1536 && h <= 1536 && w%16 == 0 && h%16 == 0
+	return w, h, ok && e1 == nil && e2 == nil && w >= 256 && h >= 256 && w <= 2048 && h <= 2048 && w%16 == 0 && h%16 == 0
 }
 
 func handleImage(w http.ResponseWriter, r *http.Request) { generate(w, r, "image") }
@@ -381,6 +393,7 @@ func generate(w http.ResponseWriter, r *http.Request, studio string) {
 				args = append(args, "-i", ref)
 			}
 		}
+		args = append(args, "-s", "-1") // sonst nimmt sd-cli immer denselben Startwert
 		args = append(args, "-p", prompt, "-W", strconv.Itoa(width), "-H", strconv.Itoa(height), "-v", "-o", out)
 		j.say("Lade " + m.Name + " und generiere … das kann einige Minuten dauern.")
 		cmd := exec.CommandContext(ctx, engine, args...)

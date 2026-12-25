@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-const version = "0.3.2"
+const version = "0.3.4"
 
 //go:embed web/index.html
 var webFiles embed.FS
